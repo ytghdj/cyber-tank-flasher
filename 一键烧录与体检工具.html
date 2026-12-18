@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberTank Pro v14.2 · 烧录、换屏接线与体检工具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050b16;color:#e2f1ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+.box{width:100%;max-width:650px;background:#0b1528;border:1px solid #1e3a5f;border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+h1{margin:0 0 6px;font-size:20px;color:#38bdf8}
+.sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px;line-height:1.6}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:10px 6px;border-radius:11px;border:1.5px solid #1e3a5f;background:#091426;color:#93c5fd;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center}
+.tab.on{background:#0c2d48;border-color:#38bdf8;color:#fff}
+.panel{display:none}.panel.on{display:block}
+.steps{background:#071122;border:1px solid #162947;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;color:#bae6fd;line-height:1.7}
+.row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.opt{flex:1;min-width:220px;background:#0f1f3a;border:1.5px solid #1e3a5f;border-radius:12px;padding:12px;cursor:pointer}
+.opt.on{border-color:#38bdf8;background:#0c2d48}
+.opt b{display:block;font-size:13.5px;color:#e0f2fe;margin-bottom:3px}
+.opt span{font-size:11.5px;color:#94a3b8;line-height:1.45;display:block}
+.file-box{background:#071020;border:1.5px dashed #254b7a;border-radius:12px;padding:14px;text-align:center;margin-bottom:14px;font-size:13px;color:#7dd3fc;cursor:pointer;display:block}
+.file-box:hover{border-color:#38bdf8;background:#0a1930}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn.green{background:linear-gradient(135deg,#059669,#0d9488)}
+.btn.purple{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.btn.sec{background:#162947;color:#bae6fd;font-size:13px;padding:9px;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.prog{height:8px;background:#13233b;border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#06b6d4,#38bdf8);transition:width .15s}
+pre{background:#040914;border:1px solid #162947;border-radius:10px;padding:10px;height:145px;overflow:auto;font-size:11.5px;color:#93c5fd;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
+.card{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13px;line-height:1.65;display:none}
+.card.ok{display:block;background:#06281e;border:1.5px solid #10b981;color:#a7f3d0}
+.card.err{display:block;background:#2b0e14;border:1.5px solid #f43f5e;color:#fecdd3}
+.card.warn{display:block;background:#291f07;border:1.5px solid #f59e0b;color:#fde68a}
+.card h3{margin:0 0 6px;font-size:14.5px}
+.inp{width:100%;padding:8px 10px;border-radius:9px;border:1px solid #1e3a5f;background:#071122;color:#e2f1ff;font-size:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+label.fl{font-size:11.5px;color:#94a3b8;display:block}
+label.fl input,label.fl select{margin-top:3px}
+.tips{margin-top:12px;font-size:11.5px;color:#64748b;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🐋 CyberTank Pro v14.2 · 全能烧录 & 屏幕接线 & 体检工具</h1>
+  <div class="sub">免装软件（请用电脑版 <b>Chrome</b> 或 <b>Edge</b> 打开）。一套固件通吃市面所有 ST7789 接线方式，全程锁定 <b>DIO</b> 兼容 XMC 闪存。</div>
+
+  <div class="tabs">
+    <div class="tab on" id="tFlash" onclick="switchTab('flash')">⚡ 一键烧录</div>
+    <div class="tab" id="tPins" onclick="switchTab('pins')">🖥️ 屏幕接线切换</div>
+    <div class="tab" id="tDiag" onclick="switchTab('diag')">🩺 一键体检查错</div>
+  </div>
+
+  <!-- 1. 烧录面板 -->
+  <div class="panel on" id="pFlash">
+    <div class="steps">
+      <b>三步完成烧录（新板 / 救砖 / 有亮光没鱼通用）：</b><br>
+      ① 用<b>带数据传输功能的 USB-C 线</b>把 ESP32-S3 插到电脑<br>
+      ② 点击下方虚线框，选择 <code>CyberTank-Pro-v14.2-full.bin</code>（仅 1.2MB，自动识别模式）<br>
+      ③ 点「开始烧录」→ 选串口 → 等 12 秒完成 → <b>拔插一次 USB 线重启</b>！
+    </div>
+
+    <div class="row">
+      <div class="opt on" id="mFull" onclick="setMode('full')">
+        <b>📦 全量烧录 (0x0，新板/救砖推荐)</b>
+        <span>选择 <code>CyberTank-Pro-v14.2-full.bin</code><br>含引导区+分区表+主程序，一步到位</span>
+      </div>
+      <div class="opt" id="mApp" onclick="setMode('app')">
+        <b>🔄 快速升级 (0x10000，仅老板)</b>
+        <span>选择 <code>CyberTank-Pro-v14.2-app.bin</code><br>仅用于已刷过本固件的旧板升级</span>
+      </div>
+    </div>
+
+    <label class="file-box" id="fileLabel">
+      📂 点击选择固件文件（推荐 CyberTank-Pro-v14.2-full.bin）
+      <input type="file" id="binInp" accept=".bin" style="display:none" onchange="onFile(this.files[0])">
+    </label>
+
+    <button class="btn" id="btnFlash" disabled onclick="startFlash()">⚡ 连接串口并开始烧录</button>
+    <div class="prog"><div class="fill" id="fill"></div></div>
+    <pre id="log">等待选择固件 .bin 文件...</pre>
+
+    <div class="tips">
+      💡 烧完若<b>屏幕不亮/白屏但搜得到 Wi-Fi</b>：点上方「🖥️ 屏幕接线切换」或手机连 <b>CyberTank-S3</b> 打开 <b>http://192.168.4.1</b> 切换屏幕引脚即可秒亮！<br>
+      💡 烧完若<b>搜不到 Wi-Fi</b>：点上方「🩺 一键体检查错」6 秒定位原因。
+    </div>
+  </div>
+
+  <!-- 2. 屏幕接线切换面板 -->
+  <div class="panel" id="pPins">
+    <div class="steps">
+      <b>屏幕接线不一样导致黑屏 / 白屏 / 花屏？免重刷固件，1 秒切引脚点屏！</b><br>
+      选择一套市面常见接线预设（或按你的板子手填 GPIO），点下方紫色按钮通过 USB 写入并自动重启点屏。<br>
+      <span style="color:#94a3b8">※ 提示：7 针无 CS 屏把 CS 填 <code>-1</code> 且 SPI 模式选 <code>MODE3</code>；杜邦线较长花屏把速率降到 <code>40MHz</code>。</span>
+    </div>
+
+    <select class="inp" id="pinPreset" onchange="applyPinPreset(this.value)">
+      <option value="">-- 一键套用市面常见 ST7789 接线预设 --</option>
+      <option value="12,11,10,9,8,-1,3,0,1,80">方案1：本项目默认标配 (SCK12 MOSI11 RST10 DC9 CS8 BLK-1)</option>
+      <option value="12,11,10,9,-1,13,3,0,1,40">方案2：7针无CS屏 (SCK12 MOSI11 RST10 DC9 CS-1 BLK13 MODE3)</option>
+      <option value="12,11,47,48,10,45,0,0,1,40">方案3：淘宝 S3 1.3/1.54寸通用套件A (SCK12 MOSI11 RST47 DC48 CS10 BLK45)</option>
+      <option value="4,5,6,7,15,16,3,0,1,40">方案4：S3 左侧排针直插版 (SCK4 MOSI5 RST6 DC7 CS15 BLK16)</option>
+      <option value="40,41,42,39,38,45,3,0,1,40">方案5：S3 高位引脚排针版 (SCK40 MOSI41 RST42 DC39 CS38 BLK45)</option>
+      <option value="18,17,16,15,14,21,3,0,1,40">方案6：S3 经典 14-21 排针版 (SCK18 MOSI17 RST16 DC15 CS14 BLK21)</option>
+    </select>
+
+    <div class="grid3">
+      <label class="fl">SCK / SCL<input class="inp" id="pSck" type="number" value="12"></label>
+      <label class="fl">MOSI / SDA<input class="inp" id="pMosi" type="number" value="11"></label>
+      <label class="fl">RST / RES (-1无)<input class="inp" id="pRst" type="number" value="10"></label>
+      <label class="fl">DC / A0<input class="inp" id="pDc" type="number" value="9"></label>
+      <label class="fl">CS (-1为7针屏)<input class="inp" id="pCs" type="number" value="8"></label>
+      <label class="fl">BLK (-1接3.3V)<input class="inp" id="pBlk" type="number" value="-1"></label>
+    </div>
+    <div class="grid4">
+      <label class="fl">SPI 模式<select class="inp" id="pMode"><option value="3">MODE3</option><option value="0">MODE0</option></select></label>
+      <label class="fl">旋转角度<select class="inp" id="pRot"><option value="0">0°</option><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select></label>
+      <label class="fl">颜色反色<select class="inp" id="pInv"><option value="1">开(IPS)</option><option value="0">关</option></select></label>
+      <label class="fl">SPI 速率<select class="inp" id="pMhz"><option value="80">80MHz</option><option value="40">40MHz</option><option value="27">27MHz</option></select></label>
+    </div>
+
+    <button class="btn purple" id="btnPins" onclick="applyPinsUsb()">🖥️ 连接串口写入引脚并重启点屏</button>
+    <pre id="pinLog">提示：需先烧录 v14.2 固件；也可以手机连 CyberTank-S3 在 http://192.168.4.1 页面底部修改。</pre>
+  </div>
+
+  <!-- 3. 体检面板 -->
+  <div class="panel" id="pDiag">
+    <div class="steps">
+      <b>遇到「有亮光没鱼」「搜不到 Wi-Fi」「反复重启」？点下方按钮 6 秒自动查出病因！</b><br>
+      ① 板子插电脑（不要按 BOOT 键），点击下方绿色按钮并选中板子串口<br>
+      ② 连接后建议顺手<b>按一下板子上的 RST/EN 键</b>（或等待自动读取 6 秒）<br>
+      ③ 工具会自动分析芯片、Flash、PSRAM、供电、Wi-Fi 热点和当前屏幕引脚，并直接给出解决办法！
+    </div>
+
+    <button class="btn green" id="btnDiag" onclick="startDiag()">🩺 连接板子并开始体检（6秒）</button>
+    <div id="diagCard" class="card"></div>
+    <button class="btn sec" id="btnCopy" style="display:none" onclick="copyDiag()">📋 复制诊断报告（发给卖家/客服）</button>
+    <pre id="diagLog">等待开始体检...</pre>
+  </div>
+</div>
+
+<script type="module">
+let ESPLoader, Transport;
+const logEl = document.getElementById('log');
+const fillEl = document.getElementById('fill');
+const btn = document.getElementById('btnFlash');
+function log(s){ logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; }
+
+window.switchTab = (t) => {
+  ['flash','pins','diag'].forEach(k => {
+    const cap = k[0].toUpperCase() + k.slice(1);
+    document.getElementById('t' + cap).classList.toggle('on', t === k);
+    document.getElementById('p' + cap).classList.toggle('on', t === k);
+  });
+};
+
+async function loadSdk(){
+  const urls = [
+    "https://cdn.jsdelivr.net/npm/esptool-js@0.4.5/bundle.js",
+    "https://unpkg.com/esptool-js@0.4.5/bundle.js"
+  ];
+  for(const u of urls){
+    try{
+      const m = await import(u);
+      ESPLoader = m.ESPLoader; Transport = m.Transport;
+      log('烧录组件已就绪 ✅');
+      return true;
+    }catch(e){}
+  }
+  log('⚠️ 无法加载在线烧录组件，请检查网络，或直接双击运行「一键烧录与体检.bat」');
+  return false;
+}
+const sdkReady = loadSdk();
+
+let mode = 'full';
+let binStr = null;
+
+window.setMode = (m) => {
+  mode = m;
+  document.getElementById('mFull').classList.toggle('on', m === 'full');
+  document.getElementById('mApp').classList.toggle('on', m === 'app');
+  document.getElementById('fileLabel').childNodes[0].textContent =
+    m === 'full' ? '📂 点击选择固件文件（推荐 CyberTank-Pro-v14.2-full.bin）' : '📂 点击选择固件文件（CyberTank-Pro-v14.2-app.bin）';
+};
+
+window.onFile = (file) => {
+  if(!file) return;
+  const name = file.name.toLowerCase();
+  if(name.includes('full') && mode !== 'full'){
+    setMode('full');
+    log('🔍 检测到全量固件 full.bin，已自动切换为【全量烧录 0x0】防刷错！');
+  }else if(name.includes('app') && !name.includes('full') && mode !== 'app'){
+    setMode('app');
+    log('🔍 检测到升级固件 app.bin，已自动切换为【快速升级 0x10000】防刷错！');
+  }
+  const r = new FileReader();
+  r.onload = () => {
+    binStr = r.result;
+    if(binStr.charCodeAt(0) !== 0xE9){
+      log('⚠️ 警告：所选文件不是标准 ESP32 .bin 固件头 (0xE9)，请确认文件是否正确！');
+    }
+    btn.disabled = false;
+    log(`已加载固件: ${file.name} (${(file.size/1024).toFixed(1)} KB) -> 写入地址 ${mode==='full'?'0x0':'0x10000'}`);
+  };
+  r.readAsBinaryString(file);
+};
+
+window.startFlash = async () => {
+  if(!('serial' in navigator)){ alert('请使用最新版 Chrome 或 Edge 浏览器打开本页面！'); return; }
+  if(!(await sdkReady)){ alert('在线烧录组件未加载，请检查网络或使用「一键烧录与体检.bat」'); return; }
+  if(!binStr){ alert('请先选择固件 .bin 文件'); return; }
+  btn.disabled = true;
+  fillEl.style.width = '0%';
+  let port = null;
+  try{
+    log('请在弹窗中选择 ESP32-S3 对应的 USB 串口...');
+    port = await navigator.serial.requestPort();
+    const transport = new Transport(port, true);
+    const loader = new ESPLoader({
+      transport,
+      baudrate: 460800,
+      terminal: { clean(){}, writeLine(d){ log(d); }, write(d){ logEl.textContent += d; } }
+    });
+    await loader.main();
+    const addr = (mode === 'full') ? 0x0 : 0x10000;
+    log(`正在写入 0x${addr.toString(16)} (DIO 兼容模式)...`);
+    await loader.writeFlash({
+      fileArray: [{ data: binStr, address: addr }],
+      flashSize: 'keep',
+      flashMode: 'dio',
+      flashFreq: 'keep',
+      eraseAll: false,
+      compress: true,
+      reportProgress: (_, written, total) => {
+        fillEl.style.width = Math.round(written / total * 100) + '%';
+      }
+    });
+    await loader.hardReset();
+    try{ await transport.disconnect(); }catch(e){}
+    fillEl.style.width = '100%';
+    log('✅ 烧录完成！建议拔插一次 USB 线（或按一下 RST 键）确保正常重启。');
+    log('📱 手机连 Wi-Fi：CyberTank-S3（密码 12345678），打开 http://192.168.4.1');
+  }catch(e){
+    log('❌ 烧录失败: ' + (e.message || e));
+    log('提示：请先按住板子 BOOT 键不放再点烧录，看到进度条走动后松手。');
+    try{ if(port) await port.close(); }catch(_){}
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+// ===== 屏幕接线切换 =====
+window.applyPinPreset = (v) => {
+  if(!v) return;
+  const a = v.split(',');
+  document.getElementById('pSck').value = a[0];
+  document.getElementById('pMosi').value = a[1];
+  document.getElementById('pRst').value = a[2];
+  document.getElementById('pDc').value = a[3];
+  document.getElementById('pCs').value = a[4];
+  document.getElementById('pBlk').value = a[5];
+  document.getElementById('pMode').value = a[6];
+  document.getElementById('pRot').value = a[7];
+  document.getElementById('pInv').value = a[8];
+  document.getElementById('pMhz').value = a[9];
+};
+
+window.applyPinsUsb = async () => {
+  if(!('serial' in navigator)){ alert('请使用最新版 Chrome 或 Edge 浏览器！'); return; }
+  const pLog = document.getElementById('pinLog');
+  const btnP = document.getElementById('btnPins');
+  btnP.disabled = true;
+  const cmd = `pins ${pSck.value} ${pMosi.value} ${pRst.value} ${pDc.value} ${pCs.value} ${pBlk.value} ${pMode.value} ${pRot.value} ${pInv.value} ${pMhz.value}\n`;
+  pLog.textContent = `准备发送命令: ${cmd.trim()}\n请选择板子串口...\n`;
+  let port = null, writer = null, reader = null;
+  try{
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    writer = port.writable.getWriter();
+    reader = port.readable.getReader();
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    await writer.write(enc.encode('\n' + cmd));
+    pLog.textContent += '✅ 已发送新引脚配置，等待板子确认并重启...\n';
+    let raw = '', done = false;
+    const tm = setTimeout(() => { done = true; try{ reader.cancel(); }catch(_){} }, 3500);
+    while(!done){
+      const { value, done: rDone } = await reader.read();
+      if(rDone) break;
+      if(value){
+        const chunk = dec.decode(value, { stream: true });
+        raw += chunk;
+        pLog.textContent += chunk;
+        pLog.scrollTop = pLog.scrollHeight;
+        if(raw.includes('[PINS] saved')){ done = true; clearTimeout(tm); try{ reader.cancel(); }catch(_){} }
+      }
+    }
+    clearTimeout(tm);
+    if(raw.includes('[PINS] saved')){
+      pLog.textContent += '\n🎉 引脚已永久保存并自动重启！请观察屏幕是否已点亮。';
+    }else{
+      pLog.textContent += '\n⚠️ 未收到确认回执：请确认板子已刷入 v14.2 固件且未处于下载模式（或先点「一键体检」排查）。';
+    }
+  }catch(e){
+    pLog.textContent += '❌ 操作失败: ' + (e.message || e) + '\n';
+  }finally{
+    try{ if(reader) reader.releaseLock(); }catch(_){}
+    try{ if(writer) writer.releaseLock(); }catch(_){}
+    try{ if(port) await port.close(); }catch(_){}
+    btnP.disabled = false;
+  }
+};
+
+// ===== 一键硬件体检 / 查错 =====
+let lastDiagReport = '';
+window.startDiag = async () => {
+  if(!('serial' in navigator)){ alert('请使用最新版 Chrome 或 Edge 浏览器打开本页面！'); return; }
+  const btnD = document.getElementById('btnDiag');
+  const dLog = document.getElementById('diagLog');
+  const card = document.getElementById('diagCard');
+  const btnCopy = document.getElementById('btnCopy');
+  btnD.disabled = true;
+  card.className = 'card';
+  btnCopy.style.display = 'none';
+  dLog.textContent = '请选择板子对应的 USB 串口...\n';
+
+  let port = null, reader = null, writer = null;
+  let raw = '';
+  try{
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    dLog.textContent += '✅ 串口已连接，正在触发自检并采集 6 秒运行日志（若无输出可顺手按一下板子 RST 键）...\n';
+
+    try{
+      await port.setSignals({ dataTerminalReady: false, requestToSend: true });
+      await new Promise(r => setTimeout(r, 80));
+      await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    }catch(_){}
+
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    writer = port.writable.getWriter();
+    reader = port.readable.getReader();
+
+    let done = false;
+    const stopTimer = setTimeout(() => { done = true; try{ reader.cancel(); }catch(_){} }, 6200);
+    const pingTimer = setInterval(async () => {
+      if(done) return;
+      try{ await writer.write(enc.encode('diag\n')); }catch(_){}
+    }, 1400);
+
+    while(!done){
+      const { value, done: rDone } = await reader.read();
+      if(rDone) break;
+      if(value){
+        const chunk = dec.decode(value, { stream: true });
+        raw += chunk;
+        dLog.textContent += chunk;
+        dLog.scrollTop = dLog.scrollHeight;
+        if(raw.includes('[DIAG]') && raw.includes('[HB]')){
+          done = true;
+          clearTimeout(stopTimer);
+          try{ reader.cancel(); }catch(_){}
+        }
+      }
+    }
+    clearTimeout(stopTimer);
+    clearInterval(pingTimer);
+  }catch(e){
+    dLog.textContent += '\n❌ 串口打开失败: ' + (e.message || e) + '\n';
+    card.className = 'card err';
+    card.innerHTML = '<h3>❌ 无法打开串口</h3>可能原因：串口正被其他软件占用、没装 CH343/CP210x 驱动，或使用了纯充电线。请关闭其他串口软件并更换带数据传输的 USB 线重试。';
+    btnD.disabled = false;
+    return;
+  }finally{
+    try{ if(reader) reader.releaseLock(); }catch(_){}
+    try{ if(writer) writer.releaseLock(); }catch(_){}
+    try{ if(port) await port.close(); }catch(_){}
+  }
+
+  analyzeDiag(raw, card, btnCopy);
+  btnD.disabled = false;
+};
+
+function analyzeDiag(raw, card, btnCopy){
+  const lower = raw.toLowerCase();
+  const diagMatch = raw.match(/\[DIAG\][^\r\n]+/);
+  let status = 'warn', title = '', body = '';
+
+  if(raw.trim().length === 0){
+    status = 'err';
+    title = '❌ 未收到任何板子数据（静音/未启动）';
+    body = '<b>可能原因与解决：</b><br>1. USB 线是<b>纯充电线</b>（无数据传输）→ 换一根能传文件的数据线；<br>2. 板子刚刷完卡在下载模式 → <b>拔插一次 USB 线</b>或按一下 <b>RST 键</b>再测；<br>3. 若板子有双 Type-C 口，请换插标有 <b>UART / COM</b> 的那个口。';
+  } else if(lower.includes('waiting for download')){
+    status = 'warn';
+    title = '⚠️ 板子停留在「烧录下载模式」';
+    body = '固件并没有开始运行！请确保 <b>BOOT 键没有卡住/被按着</b>，然后<b>拔插一次 USB 线</b>或按一下 <b>RST 键</b>即可正常开机。';
+  } else if(lower.includes('brownout detector') || raw.includes('rst=BROWNOUT')){
+    status = 'err';
+    title = '❌ 供电不足触发掉电保护（Brownout）';
+    body = 'ESP32-S3 开启屏幕 + Wi-Fi 时电流瞬间拉高，电脑前置 USB 口或细线供电不够导致反复重启！<br><b>解决</b>：换用 <b>5V 1A/2A 手机充电头 + 短粗数据线</b>供电，或插电脑主板后置 USB 口。';
+  } else if(lower.includes('invalid header') || lower.includes('flash read err') || lower.includes('boot_app0') || lower.includes('ota data partition invalid') || (lower.includes('rst:0x') && !diagMatch && !raw.includes('[HB]'))){
+    status = 'err';
+    title = '❌ 引导区/分区表损坏或烧录地址选错（导致有亮光没鱼没 Wi-Fi）';
+    body = '这是全新板误刷了 <code>0x10000 (app.bin)</code> 或闪存模式不对导致的无限重启！<br><b>解决</b>：切回顶部「⚡ 一键烧录」→ 选择 <b>全量烧录 (0x0)</b> → 刷入 <code>CyberTank-Pro-v14.2-full.bin</code> 即可秒修！';
+  } else if(lower.includes('psram') && (lower.includes('fail') || lower.includes('error') || lower.includes('not found') || lower.includes('octal'))){
+    status = 'err';
+    title = '❌ PSRAM 初始化失败（板子型号可能不是 N16R8）';
+    body = '本固件需要 <b>ESP32-S3 N16R8（16MB Flash + 8MB Octal PSRAM）</b>。<br>请查看板子金属屏蔽罩丝印，如果是 N8 / N8R2 / N4 则不兼容本固件。';
+  } else if(diagMatch){
+    const line = diagMatch[0];
+    const kv = {};
+    line.replace('[DIAG]','').trim().split(/\s+/).forEach(p => { const [k,v] = p.split('='); if(k) kv[k]=v; });
+    const issues = [];
+    if(kv.ap !== '1') issues.push('Wi-Fi 热点启动失败（请换 5V 手机充电头或长按 BOOT 5 秒重置）');
+    if(parseInt(kv.psram||'0') < 4096) issues.push('未检测到 8MB PSRAM（当前 '+kv.psram+'KB），请核对板子是否为 N16R8');
+    if(kv.dma !== '1') issues.push('屏幕 DMA 初始化异常');
+    if(issues.length === 0){
+      status = 'ok';
+      title = '✅ 硬件与固件体检全部正常！';
+      body = `<b>版本</b>：${kv.ver||'v14.2'} ｜ <b>芯片</b>：${kv.chip} ｜ <b>Flash</b>：${kv.flash} ｜ <b>PSRAM</b>：${kv.psram}<br>`
+           + `<b>Wi-Fi 热点</b>：✅ 已开启 <code>${kv.ssid||'CyberTank-S3'}</code>（IP: <code>${kv.ap_ip||'192.168.4.1'}</code>）<br>`
+           + `<b>当前屏幕引脚</b>：<code>${kv.pins||'默认 12,11,10,9,8'}</code> ｜ <b>帧率</b>：${kv.fps||'-'} FPS<br>`
+           + `💡 如果此时<b>屏幕还是白屏/黑屏/花屏</b>：说明主板与 Wi-Fi 完全正常，只是<b>屏幕接线不同</b>！直接点顶部「🖥️ 屏幕接线切换」切换预设或填你的引脚即可秒亮！<br>`
+           + `💡 如果此时<b>手机搜不到热点</b>：请关闭再重开手机 Wi-Fi（仅支持 2.4GHz），或靠近板子 20cm 内搜索。`;
+    } else {
+      status = 'err';
+      title = '⚠️ 固件已运行，但检测到以下硬件异常：';
+      body = issues.map((x,i) => `${i+1}. ${x}`).join('<br>') + `<br><br>原始状态：<code>${line}</code>`;
+    }
+  } else if(raw.includes('[HB]')){
+    status = 'ok';
+    title = '✅ 固件正在正常运行（检测到心跳日志）';
+    body = '板子已正常进入主循环！若屏幕没画面请点顶部「🖥️ 屏幕接线切换」匹配你的屏幕引脚；若手机搜不到热点请开关手机 Wi-Fi 或长按 BOOT 5 秒重置。';
+  } else {
+    status = 'warn';
+    title = '⚠️ 收到未知日志，请复制发给卖家查看';
+    body = '板子有串口输出，但未识别到标准自检行。请点击下方「复制诊断报告」发给卖家即可定位。';
+  }
+
+  card.className = 'card ' + status;
+  card.innerHTML = `<h3>${title}</h3>${body}`;
+  lastDiagReport = `=== CyberTank Pro v14.2 体检报告 ===\n结论: ${title}\n--- 原始串口日志 ---\n${raw.slice(-1800)}`;
+  btnCopy.style.display = 'block';
+}
+
+window.copyDiag = async () => {
+  try{
+    await navigator.clipboard.writeText(lastDiagReport);
+    alert('✅ 诊断报告已复制，直接粘贴发给卖家即可！');
+  }catch(_){
+    prompt('请按 Ctrl+C 复制以下报告：', lastDiagReport);
+  }
+};
+</script>
+</body>
+</html>

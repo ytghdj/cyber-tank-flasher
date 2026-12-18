@@ -1,0 +1,11 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 系统/编辑器文件
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
