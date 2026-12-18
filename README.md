@@ -8,6 +8,10 @@
 
 <video src="./assets/cybertank-demo.mp4" controls="controls" style="max-width: 100%; height: auto;"></video>
 
+ESP32-S3 搭配 ST7789 屏幕与棱镜的全息鱼缸实机效果：
+
+<img src="./assets/cybertank-device.jpg" alt="CyberTank Pro 全息鱼缸实机效果" width="360">
+
 手机控制页面内置 11 套全息动画主题，可一键切换魔鬼鱼、水母、黑洞、樱花、时钟等场景：
 
 <img src="./assets/cybertank-themes.jpg" alt="CyberTank Pro 手机控制页面：全息动画主题切换" width="360">
