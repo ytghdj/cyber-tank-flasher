@@ -2,6 +2,16 @@
 
 面向 **ESP32-S3 N16R8** 主控板的赛博全息桌面鱼缸固件烧录、屏幕接线适配与硬件体检工具包。无需搭建开发环境，浏览器或双击脚本即可完成新板烧录、救砖、换屏适配与故障诊断。
 
+## 效果展示
+
+赛博全息鱼缸实机运行演示：
+
+<video src="./assets/cybertank-demo.mp4" controls="controls" style="max-width: 100%; height: auto;"></video>
+
+手机控制页面内置 11 套全息动画主题，可一键切换魔鬼鱼、水母、黑洞、樱花、时钟等场景：
+
+<img src="./assets/cybertank-themes.jpg" alt="CyberTank Pro 手机控制页面：全息动画主题切换" width="360">
+
 ## 功能特性
 
 - **一键烧录**：支持浏览器 Web Serial 免装软件烧录，以及 Windows 批处理脚本烧录
